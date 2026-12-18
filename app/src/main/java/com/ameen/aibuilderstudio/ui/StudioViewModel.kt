@@ -83,7 +83,8 @@ class StudioViewModel(app: Application) : AndroidViewModel(app) {
                 )
             }.getOrNull()
         }.filter { it.apiKey.isNotBlank() }
-        return AiEngine(ApiManagerProvider(configs))
+        val selected = if (setting("api_auto_select", "true") == "true") configs else configs.take(1)
+        return AiEngine(ApiManagerProvider(selected))
     }
 
     private suspend fun index(id: Long) = withContext(Dispatchers.IO) { dao.replaceFiles(id, ws.meta(id)) }
