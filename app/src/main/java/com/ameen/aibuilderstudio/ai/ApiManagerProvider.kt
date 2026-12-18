@@ -94,7 +94,7 @@ class ApiManagerProvider(private val providers: List<ApiProviderConfig>) : AiPro
             .header("Content-Type", "application/json")
             .post(body.toString().toRequestBody("application/json".toMediaType()))
             .build()
-        client.newCall(request).execute().use { response ->
+        return client.newCall(request).execute().use { response ->
             val raw = response.body?.string().orEmpty()
             if (!response.isSuccessful) throw IOException("HTTP ${response.code}: ${raw.take(700)}")
             JSONObject(raw).getJSONArray("candidates").getJSONObject(0)
