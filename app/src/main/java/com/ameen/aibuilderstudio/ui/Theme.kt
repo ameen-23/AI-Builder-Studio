@@ -1,25 +1,8 @@
 package com.ameen.aibuilderstudio.ui
-
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
-
-val Green = Color(0xFF22C55E)
-val Purple = Color(0xFF8B5CF6)
-
-private val scheme = darkColorScheme(
-    primary = Green, onPrimary = Color(0xFF04210F),
-    secondary = Purple, onSecondary = Color.White,
-    tertiary = Purple,
-    background = Color(0xFF0B0B12), onBackground = Color(0xFFEDEDF5),
-    surface = Color(0xFF0B0B12), onSurface = Color(0xFFEDEDF5),
-    surfaceVariant = Color(0xFF191926), onSurfaceVariant = Color(0xFFB9B9CC),
-    surfaceContainerHighest = Color(0xFF191926),
-    primaryContainer = Color(0xFF0F3D24), onPrimaryContainer = Color(0xFFBBF7D0),
-    secondaryContainer = Color(0xFF2E1F5E), onSecondaryContainer = Color(0xFFDDD6FE),
-    outline = Color(0xFF3A3A50),
-)
-
-@Composable
-fun StudioTheme(content: @Composable () -> Unit) = MaterialTheme(colorScheme = scheme, content = content)
+val Green=Color(0xFF22C55E);val Purple=Color(0xFF8B5CF6)
+private val scheme=darkColorScheme(primary=Color(0xFF63E4E5),onPrimary=Color(0xFF071B22),secondary=Color(0xFFB18CFF),onSecondary=Color.White,tertiary=Color(0xFFE9D49B),background=Color(0xFF090D1A),onBackground=Color(0xFFF1F2F8),surface=Color(0xFF101625),onSurface=Color(0xFFF1F2F8),surfaceVariant=Color(0xFF1A2233),onSurfaceVariant=Color(0xFFBFC5D6),surfaceContainerHighest=Color(0xFF20283A),primaryContainer=Color(0xFF12353D),onPrimaryContainer=Color(0xFFC8FFFF),secondaryContainer=Color(0xFF30234F),onSecondaryContainer=Color(0xFFE7D9FF),outline=Color(0xFF46516A))
+@Composable fun StudioTheme(content:@Composable()->Unit)=MaterialTheme(colorScheme=scheme,content=content)
