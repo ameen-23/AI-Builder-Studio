@@ -24,12 +24,13 @@ import java.util.Date
 private fun date(t: Long): String = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date(t))
 
 @Composable
-fun HostingScreen(vm: StudioViewModel, back: () -> Unit) {
+fun HostingScreen(vm: StudioViewModel, back: () -> Unit, openCredentials: () -> Unit) {
     var bucket by remember { mutableStateOf("") }
     var worker by remember { mutableStateOf("") }
     var host by remember { mutableStateOf("") }
     Page("Hosting Dashboard", back) {
-        Text("Save your Cloudflare account token in Settings, then connect.")
+        Text("AI provider keys are managed in API Manager. Configure Cloudflare deployment and remote build credentials here:")
+        OutlinedButton(onClick = openCredentials, modifier = Modifier.fillMaxWidth()) { Text("Hosting credentials") }
         Action("Connect Cloudflare account", !vm.busy) { vm.connectCloudflare() }
         vm.accounts.forEach { a ->
             OutlinedButton(onClick = { vm.selectAccount(a) }, enabled = !vm.busy, modifier = Modifier.fillMaxWidth()) { Text(a.name) }
