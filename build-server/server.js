@@ -182,26 +182,80 @@ function cleanup() {
 
 function createJob(req, res, type) {
   if (queue.length >= 20) return send(res, 429, { error: 'Queue is full. Try again later.' });
+
   const id = crypto.randomBytes(8).toString('hex');
   const dir = path.join(cfg.workRoot, id);
   fs.mkdirSync(dir, { recursive: true });
   const zip = path.join(dir, 'upload.zip');
   const out = fs.createWriteStream(zip);
-  let size = 0, aborted = false;
-  req.on('data', c => {
-    size += c.length;
-    if (size > cfg.maxUpload && !aborted) { aborted = true; out.destroy(); fs.rmSync(dir, { recursive: true, force: true }); send(res, 413, { error: 'Upload too large' }); req.destroy(); }
+  let size = 0;
+  let aborted = false;
+  let responseSent = false;
+
+  // A write stream opens its file asynchronously. Never remove its parent
+  // directory until the stream emits "close", or the delayed open can fail
+  // with ENOENT after an oversized upload is rejected.
+  const cleanupAbortedUpload = () => {
+    if (aborted) fs.rmSync(dir, { recursive: true, force: true });
+  };
+
+  out.on('error', err => {
+    if (!aborted) {
+      aborted = true;
+      req.unpipe(out);
+      if (!responseSent && !res.headersSent) {
+        responseSent = true;
+        send(res, 500, { error: 'Could not save uploaded file' });
+      }
+      req.resume();
+    }
   });
-  req.pipe(out);
+
+  out.on('close', cleanupAbortedUpload);
+
+  const rejectUpload = (status, message) => {
+    if (aborted) return;
+    aborted = true;
+    req.unpipe(out);
+    out.destroy();
+    if (!responseSent && !res.headersSent) {
+      responseSent = true;
+      send(res, status, { error: message });
+    }
+    // Drain the remaining request body without writing it to disk.
+    req.resume();
+  };
+
+  req.on('aborted', () => rejectUpload(400, 'Upload was interrupted'));
+  req.on('error', () => rejectUpload(400, 'Upload request failed'));
+  req.on('data', chunk => {
+    if (aborted) return;
+    size += chunk.length;
+    if (size > cfg.maxUpload) rejectUpload(413, 'Upload too large');
+  });
+
   out.on('finish', () => {
     if (aborted) return;
     const h = req.headers;
-    const job = { id, type, dir, zip, status: 'queued', progress: 0, log: '', artifact: null, url: '', created: Date.now(),
-      cf: type === 'pages' ? { token: String(h['x-cf-token'] || ''), account: String(h['x-cf-account'] || ''), project: String(h['x-project'] || '') } : null };
-    jobs.set(id, job); queue.push(job);
-    send(res, 202, { id });
+    const job = {
+      id, type, dir, zip, status: 'queued', progress: 0, log: '',
+      artifact: null, url: '', created: Date.now(),
+      cf: type === 'pages' ? {
+        token: String(h['x-cf-token'] || ''),
+        account: String(h['x-cf-account'] || ''),
+        project: String(h['x-project'] || '')
+      } : null
+    };
+    jobs.set(id, job);
+    queue.push(job);
+    if (!responseSent && !res.headersSent) {
+      responseSent = true;
+      send(res, 202, { id });
+    }
     pump();
   });
+
+  req.pipe(out);
 }
 
 const server = http.createServer((req, res) => {
