@@ -8,8 +8,10 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.ameen.aibuilderstudio.StudioApp
 import com.ameen.aibuilderstudio.ai.AiEngine
-import com.ameen.aibuilderstudio.ai.ClaudeProvider
 import com.ameen.aibuilderstudio.ai.Kind
+import com.ameen.aibuilderstudio.ai.ApiManagerProvider
+import com.ameen.aibuilderstudio.ai.ApiProviderConfig
+import org.json.JSONArray
 import com.ameen.aibuilderstudio.core.GenFile
 import com.ameen.aibuilderstudio.core.Office
 import com.ameen.aibuilderstudio.core.WorkerBundle
@@ -66,12 +68,23 @@ class StudioViewModel(app: Application) : AndroidViewModel(app) {
         note("Settings saved.")
     }
 
-    private suspend fun engine() = AiEngine(ClaudeProvider(
-        secrets.get(SecretStore.AI_KEY),
-        setting("ai_url", "https://api.anthropic.com"),
-        setting("ai_model", "claude-sonnet-5-5"),
-        setting("ai_tokens", "32000").toIntOrNull() ?: 32000,
-    ))
+    private suspend fun engine(): AiEngine {
+        val saved = JSONArray(setting("api_provider_entries", "[]"))
+        val configs = (0 until saved.length()).mapNotNull { index ->
+            runCatching {
+                val item = saved.getJSONObject(index)
+                val id = item.getString("id")
+                ApiProviderConfig(
+                    id = id,
+                    name = item.optString("name", id),
+                    endpoint = item.optString("endpoint"),
+                    model = item.optString("model"),
+                    apiKey = secrets.get("api_key_$id"),
+                )
+            }.getOrNull()
+        }.filter { it.apiKey.isNotBlank() }
+        return AiEngine(ApiManagerProvider(configs))
+    }
 
     private suspend fun index(id: Long) = withContext(Dispatchers.IO) { dao.replaceFiles(id, ws.meta(id)) }
 
