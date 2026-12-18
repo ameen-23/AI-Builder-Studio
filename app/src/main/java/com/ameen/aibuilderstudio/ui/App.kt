@@ -19,7 +19,7 @@ import com.ameen.aibuilderstudio.ui.screens.*
   composable("projects"){ProjectsScreen(vm,back,open)}
   composable("project/{id}",idArg){entry->ProjectScreen(vm,entry.arguments!!.getLong("id"),back){nav.navigate("preview/$it")}}
   composable("preview/{id}",idArg){entry->PreviewScreen(vm,entry.arguments!!.getLong("id"),back)}
-  composable("hosting"){HostingScreen(vm,back)}
+  composable("hosting"){HostingScreen(vm,back){nav.navigate("settings")}}
   composable("builds"){BuildHistoryScreen(vm,back)}
   composable("deployments"){DeploymentHistoryScreen(vm,back)}
   composable("settings"){SettingsScreen(vm,back)}
