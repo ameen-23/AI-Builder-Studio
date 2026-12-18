@@ -42,7 +42,7 @@ private val presets=listOf(
   Text("Manage AI providers. API keys are encrypted on this device.",color=Color(0xFFBFC5D6))
   Card(colors=CardDefaults.cardColors(containerColor=Color(0xFF171D2B)),border=BorderStroke(1.dp,Color(0xFFE9D49B))){
    Row(Modifier.fillMaxWidth().padding(14.dp),horizontalArrangement=Arrangement.SpaceBetween){
-    Column(Modifier.weight(1f)){Text("Automatic provider selection",fontWeight=FontWeight.Bold);Text("Routing preference (engine integration is a later step)",style=MaterialTheme.typography.bodySmall)}
+    Column(Modifier.weight(1f)){Text("Automatic provider selection",fontWeight=FontWeight.Bold);Text("Try saved providers in order and switch automatically if one fails.",style=MaterialTheme.typography.bodySmall)}
     Switch(auto,{auto=it})
    }
   }
