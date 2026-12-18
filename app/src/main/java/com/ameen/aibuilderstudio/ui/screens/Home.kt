@@ -77,7 +77,6 @@ fun HomeScreen(go: (String) -> Unit) {
             Triple("builds", "◷", "Build History"),
             Triple("deployments", "🚀", "Deployment History"),
             Triple("apis", "✧", "API Manager"),
-            Triple("settings", "⚙", "Settings"),
         ).forEach { (route, icon, label) ->
             Card(
                 onClick = { go(route) }, modifier = Modifier.fillMaxWidth(),
