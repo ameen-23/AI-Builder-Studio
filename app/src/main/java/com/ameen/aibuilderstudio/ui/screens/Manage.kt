@@ -29,7 +29,7 @@ fun HostingScreen(vm: StudioViewModel, back: () -> Unit) {
     var worker by remember { mutableStateOf("") }
     var host by remember { mutableStateOf("") }
     Page("Hosting Dashboard", back) {
-        Text("Save your Cloudflare API token in Settings, then connect.")
+        Text("Save your Cloudflare account token in Settings, then connect.")
         Action("Connect Cloudflare account", !vm.busy) { vm.connectCloudflare() }
         vm.accounts.forEach { a ->
             OutlinedButton(onClick = { vm.selectAccount(a) }, enabled = !vm.busy, modifier = Modifier.fillMaxWidth()) { Text(a.name) }
@@ -112,20 +112,12 @@ private fun SecretField(value: String, onChange: (String) -> Unit, label: String
 @Composable
 fun SettingsScreen(vm: StudioViewModel, back: () -> Unit) {
     var loaded by remember { mutableStateOf(false) }
-    var url by remember { mutableStateOf("") }
-    var model by remember { mutableStateOf("") }
-    var tokens by remember { mutableStateOf("") }
     var buildUrl by remember { mutableStateOf("") }
-    var aiKey by remember { mutableStateOf("") }
     var cfToken by remember { mutableStateOf("") }
     var buildToken by remember { mutableStateOf("") }
     LaunchedEffect(Unit) {
-        url = vm.setting("ai_url", "https://api.anthropic.com")
-        model = vm.setting("ai_model", "claude-sonnet-5-5")
-        tokens = vm.setting("ai_tokens", "32000")
         buildUrl = vm.setting("build_url")
         withContext(Dispatchers.IO) {
-            aiKey = vm.secrets.get(SecretStore.AI_KEY)
             cfToken = vm.secrets.get(SecretStore.CF_TOKEN)
             buildToken = vm.secrets.get(SecretStore.BUILD_TOKEN)
         }
@@ -133,12 +125,6 @@ fun SettingsScreen(vm: StudioViewModel, back: () -> Unit) {
     }
     Page("Settings", back) {
         Text("Keys are encrypted with the Android Keystore and stay on this phone.", style = MaterialTheme.typography.bodySmall)
-        Text("Claude", style = MaterialTheme.typography.titleSmall)
-        SecretField(aiKey, { aiKey = it }, "Claude API key")
-        Field(url, { url = it }, "API base URL")
-        Field(model, { model = it }, "Model")
-        Field(tokens, { tokens = it }, "Max tokens")
-        HorizontalDivider(Modifier.padding(vertical = 4.dp))
         Text("Cloudflare", style = MaterialTheme.typography.titleSmall)
         SecretField(cfToken, { cfToken = it }, "Cloudflare API token")
         HorizontalDivider(Modifier.padding(vertical = 4.dp))
@@ -147,8 +133,8 @@ fun SettingsScreen(vm: StudioViewModel, back: () -> Unit) {
         SecretField(buildToken, { buildToken = it }, "Server token")
         Action("Save", loaded && !vm.busy) {
             vm.saveSettings(
-                mapOf("ai_url" to url, "ai_model" to model, "ai_tokens" to tokens, "build_url" to buildUrl),
-                mapOf(SecretStore.AI_KEY to aiKey, SecretStore.CF_TOKEN to cfToken, SecretStore.BUILD_TOKEN to buildToken),
+                mapOf("build_url" to buildUrl),
+                mapOf(SecretStore.CF_TOKEN to cfToken, SecretStore.BUILD_TOKEN to buildToken),
             )
         }
         Status(vm)
@@ -159,7 +145,7 @@ fun SettingsScreen(vm: StudioViewModel, back: () -> Unit) {
 fun HelpScreen(back: () -> Unit) {
     Page("Help", back) {
         listOf(
-            "1. Add your Claude API key" to "Create a key at console.anthropic.com and paste it in Settings. API usage is billed by Anthropic.",
+            "1. Add AI providers" to "Open API Manager, add or edit a provider, enter its endpoint, model and API key, then tap Save all API settings. The saved providers power AI generation in all studios.",
             "2. Build a website" to "Website Builder → describe it → Generate. Open the project to preview, edit and deploy.",
             "3. Host it" to "Create a Cloudflare API token with Workers Scripts: Edit, D1: Edit, Workers R2 Storage: Edit and Account Settings: Read. Save it in Settings, then Hosting Dashboard → Connect. Custom domains also need Zone: Read and Workers Routes: Edit.",
             "4. Build an APK" to "Run the server in the build-server folder on a computer or VPS, put it behind HTTPS, then enter its URL and token in Settings.",
